@@ -1,0 +1,61 @@
+@model Parqueo.Mvc.Models.AutomovilViewModel
+
+@{
+    ViewData["Title"] = "Detalles del automóvil";
+}
+
+<div class="container mt-4">
+
+    <h1 class="mb-3">Detalles del automóvil</h1>
+
+    <p class="text-muted">
+        Sistema de Parqueos - Consulta de Automóviles
+    </p>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-info text-dark">
+            <h5 class="mb-0">
+                Información del automóvil #@Model.Id
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <dl class="row">
+
+                <dt class="col-sm-3">ID</dt>
+                <dd class="col-sm-9">@Model.Id</dd>
+
+                <dt class="col-sm-3">Fabricante</dt>
+                <dd class="col-sm-9">@Model.Fabricante</dd>
+
+                <dt class="col-sm-3">Año</dt>
+                <dd class="col-sm-9">@Model.Anio</dd>
+
+                <dt class="col-sm-3">Color</dt>
+                <dd class="col-sm-9">@Model.Color</dd>
+
+                <dt class="col-sm-3">Tipo</dt>
+                <dd class="col-sm-9">@Model.Tipo</dd>
+
+            </dl>
+
+            <hr />
+
+            <a asp-controller="Automoviles"
+               asp-action="Editar"
+               asp-route-id="@Model.Id"
+               class="btn btn-warning">
+                Editar automóvil
+            </a>
+
+            <a asp-controller="Automoviles"
+               asp-action="Index"
+               class="btn btn-outline-secondary ms-2">
+                Volver al listado
+            </a>
+
+        </div>
+    </div>
+</div>

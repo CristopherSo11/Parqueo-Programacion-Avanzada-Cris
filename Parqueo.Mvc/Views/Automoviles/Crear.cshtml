@@ -1,0 +1,107 @@
+
+@model Parqueo.Mvc.Models.AutomovilViewModel
+
+@{
+    ViewData["Title"] = "Registrar automóvil";
+}
+
+<div class="container mt-4">
+
+    <h1 class="mb-3">Registrar automóvil</h1>
+
+    <p class="text-muted">
+        Sistema de Parqueos - Registro de Automóviles
+    </p>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Datos del automóvil</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="Automoviles"
+                  asp-action="Crear"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Fabricante"
+                           class="form-label"></label>
+
+                    <input asp-for="Fabricante"
+                           class="form-control"
+                           placeholder="Ej. Toyota" />
+
+                    <span asp-validation-for="Fabricante"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Anio"
+                           class="form-label"></label>
+
+                    <input asp-for="Anio"
+                           type="number"
+                           min="1900"
+                           max="2100"
+                           class="form-control" />
+
+                    <span asp-validation-for="Anio"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Color"
+                           class="form-label"></label>
+
+                    <input asp-for="Color"
+                           class="form-control"
+                           placeholder="Ej. Negro" />
+
+                    <span asp-validation-for="Color"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Tipo"
+                           class="form-label"></label>
+
+                    <select asp-for="Tipo"
+                            class="form-select">
+
+                        <option value="">Seleccione un tipo</option>
+                        <option value="sedán">Sedán</option>
+                        <option value="4x4">4x4</option>
+                        <option value="moto">Moto</option>
+
+                    </select>
+
+                    <span asp-validation-for="Tipo"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success">
+                    Guardar automóvil
+                </button>
+
+                <a asp-controller="Automoviles"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary ms-2">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

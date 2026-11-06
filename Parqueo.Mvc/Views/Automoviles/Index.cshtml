@@ -1,0 +1,199 @@
+
+@model List<Parqueo.Mvc.Models.AutomovilViewModel>
+
+@{
+    ViewData["Title"] = "Automóviles";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-3">Administración de Automóviles</h1>
+
+    <p class="text-muted">
+        Sistema de Parqueos - Mantenimiento de Automóviles
+    </p>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show"
+         role="alert">
+
+        <strong>¡Operación exitosa!</strong>
+        @TempData["Mensaje"]
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Cerrar">
+        </button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show"
+         role="alert">
+
+        <strong>¡Ocurrió un error!</strong>
+        @TempData["Error"]
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Cerrar">
+        </button>
+    </div>
+}
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    <!-- Filtro por intervalo de años -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Filtrar por año</h5>
+        </div>
+
+        <div class="card-body">
+            <form asp-controller="Automoviles"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label for="anioDesde" class="form-label">
+                            Año desde
+                        </label>
+
+                        <input type="number"
+                               id="anioDesde"
+                               name="anioDesde"
+                               class="form-control"
+                               min="1900"
+                               max="2100"
+                               value="@ViewBag.AnioDesde"
+                               placeholder="Ej. 2020" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="anioHasta" class="form-label">
+                            Año hasta
+                        </label>
+
+                        <input type="number"
+                               id="anioHasta"
+                               name="anioHasta"
+                               class="form-control"
+                               min="1900"
+                               max="2100"
+                               value="@ViewBag.AnioHasta"
+                               placeholder="Ej. 2023" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <button type="submit"
+                                class="btn btn-primary me-2">
+                            Filtrar
+                        </button>
+
+                        <a asp-controller="Automoviles"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            Limpiar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Listado de automóviles -->
+
+<div class="card shadow-sm">
+    <div class="card-header bg-dark text-white
+                d-flex justify-content-between align-items-center">
+
+        <h5 class="mb-0">Listado de Automóviles</h5>
+
+        <a asp-controller="Automoviles"
+           asp-action="Crear"
+           class="btn btn-success">
+            + Nuevo automóvil
+        </a>
+    </div>
+
+
+        <div class="card-body">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="alert alert-info">
+                    No hay automóviles para mostrar.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Fabricante</th>
+                                <th>Año</th>
+                                <th>Color</th>
+                                <th>Tipo</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        
+                        <tbody>
+                            @foreach (var auto in Model)
+                            {
+                                <tr>
+                                    <td>@auto.Id</td>
+                                    <td>@auto.Fabricante</td>
+                                    <td>@auto.Anio</td>
+                                    <td>@auto.Color</td>
+                                    <td>@auto.Tipo</td>
+                                    <td>
+                                        <div class="d-flex gap-2 flex-wrap">
+                                            <a asp-controller="Automoviles"
+                                            asp-action="Detalles"
+                                            asp-route-id="@auto.Id"
+                                            class="btn btn-info btn-sm">
+                                                Detalles
+                                            </a>
+                                            <a asp-controller="Automoviles"
+                                            asp-action="Editar"
+                                            asp-route-id="@auto.Id"
+                                            class="btn btn-warning btn-sm">
+                                                Editar
+                                            </a>
+                                            <a asp-controller="Automoviles"
+                                            asp-action="Eliminar"
+                                            asp-route-id="@auto.Id"
+                                            class="btn btn-danger btn-sm">
+                                                Eliminar
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            @if (Model.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">
+                                        No se encontraron automóviles.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
