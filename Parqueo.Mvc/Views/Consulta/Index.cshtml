@@ -1,0 +1,122 @@
+@{
+    ViewData["Title"] = "Consulta maestro-detalle";
+}
+
+<div class="container mt-4">
+
+    <h1 class="mb-3">Consulta maestro-detalle</h1>
+
+    <p class="text-muted">
+        Consulte automóviles por tipo y visualice
+        sus ingresos de parqueo asociados.
+    </p>
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Consultar automóviles</h5>
+        </div>
+
+        <div class="card-body">
+
+            <label for="tipoAutomovil" class="form-label">
+                Tipo de automóvil
+            </label>
+
+            <select id="tipoAutomovil" class="form-select mb-3">
+                <option value="">Seleccione un tipo</option>
+                <option value="sedán">Sedán</option>
+                <option value="4x4">4x4</option>
+                <option value="moto">Moto</option>
+            </select>
+
+            <button type="button"
+                    id="btnConsultar"
+                    class="btn btn-primary">
+                Consultar
+            </button>
+
+        </div>
+    </div>
+
+    <div id="mensajeConsulta"
+         class="alert alert-info d-none"
+         role="alert">
+    </div>
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+            <h5 class="mb-0">Automóviles encontrados</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Fabricante</th>
+                            <th>Año</th>
+                            <th>Color</th>
+                            <th>Tipo</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaAutomoviles">
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                Seleccione un tipo y presione Consultar.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="panelIngresos" class="card shadow-sm d-none">
+
+        <div class="card-header bg-secondary text-white">
+            <h5 id="tituloIngresos" class="mb-0">
+                Ingresos del automóvil
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Consecutivo</th>
+                            <th>Parqueo</th>
+                            <th>Entrada</th>
+                            <th>Salida</th>
+                            <th>Minutos</th>
+                            <th>Horas</th>
+                            <th>Monto</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaIngresos">
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/consulta.js"
+            asp-append-version="true"></script>
+}
