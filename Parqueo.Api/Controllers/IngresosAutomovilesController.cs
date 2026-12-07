@@ -1,5 +1,6 @@
-
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using Parqueo.Api.Hubs;
 using Parqueo.BusinessLogic.Interfaces;
 using Parqueo.Model.Entities;
 
@@ -10,11 +11,14 @@ namespace Parqueo.Api.Controllers;
 public class IngresosAutomovilesController : ControllerBase
 {
     private readonly IIngresoAutomovilRepository _repositorio;
+    private readonly IHubContext<EstadisticasHub> _hub;
 
     public IngresosAutomovilesController(
-        IIngresoAutomovilRepository repositorio)
+        IIngresoAutomovilRepository repositorio,
+        IHubContext<EstadisticasHub> hub)
     {
         _repositorio = repositorio;
+        _hub = hub;
     }
 
     [HttpGet]
@@ -70,6 +74,8 @@ public class IngresosAutomovilesController : ControllerBase
             var resultado = await _repositorio.ObtenerPorIdAsync(
                 creado.Consecutivo);
 
+            await _hub.Clients.All.SendAsync("EstadisticasActualizadas");
+
             return CreatedAtAction(
                 nameof(ObtenerPorId),
                 new { consecutivo = creado.Consecutivo },
@@ -99,6 +105,8 @@ public class IngresosAutomovilesController : ControllerBase
             if (!actualizado)
                 return NotFound(new { mensaje = "Ingreso no encontrado." });
 
+            await _hub.Clients.All.SendAsync("EstadisticasActualizadas");
+
             return NoContent();
         }
         catch (ArgumentException ex)
@@ -114,6 +122,8 @@ public class IngresosAutomovilesController : ControllerBase
 
         if (!eliminado)
             return NotFound(new { mensaje = "Ingreso no encontrado." });
+
+        await _hub.Clients.All.SendAsync("EstadisticasActualizadas");
 
         return NoContent();
     }

@@ -4,7 +4,8 @@ using Parqueo.BusinessLogic.Repositories.PostgreSQL;
 using Parqueo.Model.Context;
 using Parqueo.BusinessLogic.Repositories.Json;
 using System.Text.Json.Serialization;
-
+using Parqueo.BusinessLogic.Repositories;
+using Parqueo.Api.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -107,11 +108,15 @@ else
         IngresoPostgresRepository>();
 }
 
+builder.Services.AddScoped<IEstadisticaRepository,
+    EstadisticaRepository>();
 
+builder.Services.AddSignalR();
 var app = builder.Build();
 
 app.UseHttpsRedirection();
 
 app.MapControllers();
+app.MapHub<EstadisticasHub>("/hubs/estadisticas");
 
 app.Run();
