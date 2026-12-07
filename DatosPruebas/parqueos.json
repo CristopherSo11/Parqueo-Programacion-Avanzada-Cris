@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "nombre_provincia": "Cartago",
+    "nombre": "Parqueo Central Cartago",
+    "precio_por_hora": 1000.00,
+    "prq_ingreso_automovils": []
+  },
+  {
+    "id": 2,
+    "nombre_provincia": "San Jos\u00E9",
+    "nombre": "Parqueo Avenida Central",
+    "precio_por_hora": 1500.00,
+    "prq_ingreso_automovils": []
+  }
+]

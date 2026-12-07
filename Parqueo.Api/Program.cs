@@ -107,6 +107,18 @@ else
     builder.Services.AddScoped<IIngresoAutomovilRepository,
         IngresoPostgresRepository>();
 }
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("MvcSignalR", policy =>
+    {
+        policy.WithOrigins(
+            "http://localhost:5168",
+            "https://localhost:7022")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
 
 builder.Services.AddScoped<IEstadisticaRepository,
     EstadisticaRepository>();
@@ -115,7 +127,7 @@ builder.Services.AddSignalR();
 var app = builder.Build();
 
 app.UseHttpsRedirection();
-
+app.UseCors("MvcSignalR");
 app.MapControllers();
 app.MapHub<EstadisticasHub>("/hubs/estadisticas");
 

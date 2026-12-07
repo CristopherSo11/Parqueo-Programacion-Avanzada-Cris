@@ -1,0 +1,466 @@
+@{
+    ViewData["Title"] = "Estadísticas de parqueos";
+}
+
+<style>
+    .panel-estadisticas {
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 25px;
+        border-radius: 16px;
+        margin-bottom: 25px;
+    }
+
+    .panel-estadisticas h1 {
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .subtitulo {
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+
+    .filtros-estadisticas {
+        background: #1e293b;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+    }
+
+    .tarjeta-grafica {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .tarjeta-grafica h5 {
+        color: #cbd5e1;
+        font-size: 16px;
+    }
+
+    .contador {
+        font-size: 32px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .contenedor-grafica {
+        position: relative;
+        height: 240px;
+    }
+
+    .panel-estadisticas select,
+    .panel-estadisticas input[type="date"] {
+        background: #0f172a;
+        color: #f8fafc;
+        border: 1px solid #475569;
+        color-scheme: dark;
+    }
+
+    #estadoConexion {
+        font-size: 14px;
+        color: #fbbf24;
+    }
+
+    #ultimaActualizacion {
+        font-size: 13px;
+        color: #94a3b8;
+    }
+</style>
+
+<div class="panel-estadisticas"
+     id="panelEstadisticas"
+     data-api="@ViewBag.ApiUrl">
+
+    <h1>Estadísticas de parqueos</h1>
+    <p class="subtitulo">
+        Monitoreo de entradas y salidas de vehículos
+    </p>
+
+    <div class="filtros-estadisticas">
+        <div class="row g-3">
+
+            <div class="col-md-3">
+                <label for="provincia">Provincia</label>
+                <select id="provincia"
+                        class="form-select">
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="parqueo">Parqueo</label>
+                <select id="parqueo"
+                        class="form-select">
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="fecha">Fecha</label>
+                <input type="date"
+                       id="fecha"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <label>Movimiento</label>
+
+                <div class="mt-2">
+                    <label class="me-3">
+                        <input type="radio"
+                               name="movimiento"
+                               value="entradas"
+                               checked />
+                        Entradas
+                    </label>
+
+                    <label>
+                        <input type="radio"
+                               name="movimiento"
+                               value="salidas" />
+                        Salidas
+                    </label>
+                </div>
+            </div>
+
+        </div>
+
+        <button id="btnConsultar"
+                class="btn btn-primary mt-3">
+            Consultar estadísticas
+        </button>
+    </div>
+
+    <div class="d-flex justify-content-between flex-wrap mb-3">
+        <span id="estadoConexion">
+            Conectando con SignalR...
+        </span>
+
+        <span id="ultimaActualizacion"></span>
+    </div>
+
+    <div id="mensajeError"
+         class="alert alert-danger d-none">
+    </div>
+
+    <div class="row">
+
+        <div class="col-lg-6">
+            <div class="tarjeta-grafica">
+                <h5>Total de vehículos</h5>
+                <div id="totalContador"
+                     class="contador"
+                     style="color:#60a5fa">0</div>
+
+                <div class="contenedor-grafica">
+                    <canvas id="graficaTotal"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="tarjeta-grafica">
+                <h5>Vehículos sedán</h5>
+                <div id="sedanContador"
+                     class="contador"
+                     style="color:#34d399">0</div>
+
+                <div class="contenedor-grafica">
+                    <canvas id="graficaSedan"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="tarjeta-grafica">
+                <h5>Vehículos 4x4</h5>
+                <div id="cuatroContador"
+                     class="contador"
+                     style="color:#fbbf24">0</div>
+
+                <div class="contenedor-grafica">
+                    <canvas id="graficaCuatro"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="tarjeta-grafica">
+                <h5>Otros vehículos</h5>
+                <div id="otrosContador"
+                     class="contador"
+                     style="color:#c084fc">0</div>
+
+                <div class="contenedor-grafica">
+                    <canvas id="graficaOtros"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+
+<script>
+    const apiUrl = document
+        .getElementById("panelEstadisticas").dataset.api;
+
+    const provincia = document.getElementById("provincia");
+    const parqueo = document.getElementById("parqueo");
+    const fecha = document.getElementById("fecha");
+    const estado = document.getElementById("estadoConexion");
+    const mensajeError = document.getElementById("mensajeError");
+
+    let parqueos = [];
+    let consultaActual = 0;
+
+    function fechaActual() {
+        return new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Costa_Rica",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).format(new Date());
+    }
+
+    fecha.value = fechaActual();
+
+    const horas = Array.from(
+        { length: 24 },
+        (_, i) => String(i).padStart(2, "0") + ":00"
+    );
+
+    Chart.defaults.color = "#94a3b8";
+
+    function crearGrafica(id, tipo, nombre, color, relleno) {
+        return new Chart(document.getElementById(id), {
+            type: tipo,
+            data: {
+                labels: horas,
+                datasets: [{
+                    label: nombre,
+                    data: Array(24).fill(0),
+                    borderColor: color,
+                    backgroundColor: color + "55",
+                    borderWidth: 2,
+                    borderRadius: 4,
+                    fill: relleno,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 },
+                        grid: { color: "#334155" }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    const graficaTotal = crearGrafica(
+        "graficaTotal", "line", "Total", "#60a5fa", false);
+
+    const graficaSedan = crearGrafica(
+        "graficaSedan", "bar", "Sedán", "#34d399", false);
+
+    const graficaCuatro = crearGrafica(
+        "graficaCuatro", "line", "4x4", "#fbbf24", true);
+
+    const graficaOtros = crearGrafica(
+        "graficaOtros", "bar", "Otros", "#c084fc", false);
+
+    function mostrarError(mensaje) {
+        mensajeError.textContent = mensaje;
+        mensajeError.classList.remove("d-none");
+    }
+
+    async function cargarParqueos() {
+        const respuesta = await fetch(
+            '@Url.Action("Parqueos", "Estadisticas")');
+
+        if (!respuesta.ok)
+            throw new Error("No se pudieron cargar los parqueos.");
+
+        parqueos = await respuesta.json();
+
+        const provincias = [...new Set(
+            parqueos.map(p => p.nombreProvincia)
+        )].sort();
+
+        provincia.replaceChildren();
+
+        provincias.forEach(nombre => {
+            provincia.add(new Option(nombre, nombre));
+        });
+
+        filtrarParqueos();
+    }
+
+    function filtrarParqueos() {
+        parqueo.replaceChildren();
+
+        parqueos
+            .filter(p => p.nombreProvincia === provincia.value)
+            .forEach(p => {
+                parqueo.add(new Option(p.nombre, p.id));
+            });
+    }
+
+    function actualizarGrafica(grafica, datos, campo, contador) {
+        const valores = datos.map(d => d[campo] ?? 0);
+
+        grafica.data.datasets[0].data = valores;
+        grafica.update();
+
+        document.getElementById(contador).textContent =
+            valores.reduce((total, valor) => total + valor, 0);
+    }
+
+    async function consultarEstadisticas() {
+        const numeroConsulta = ++consultaActual;
+
+        if (!parqueo.value || !fecha.value)
+            return;
+
+        mensajeError.classList.add("d-none");
+
+        const movimiento = document.querySelector(
+            'input[name="movimiento"]:checked'
+        ).value;
+
+        const parametros = new URLSearchParams({
+            idParqueo: parqueo.value,
+            fecha: fecha.value,
+            movimiento: movimiento
+        });
+
+        try {
+            const respuesta = await fetch(
+                '@Url.Action("Datos", "Estadisticas")'
+                + "?" + parametros
+            );
+
+            if (!respuesta.ok)
+                throw new Error("Error al consultar estadísticas.");
+
+            const datos = await respuesta.json();
+
+            if (numeroConsulta !== consultaActual)
+                return;
+
+            actualizarGrafica(
+                graficaTotal, datos, "total", "totalContador");
+
+            actualizarGrafica(
+                graficaSedan, datos, "sedan", "sedanContador");
+
+            actualizarGrafica(
+                graficaCuatro, datos,
+                "cuatroPorCuatro", "cuatroContador");
+
+            actualizarGrafica(
+                graficaOtros, datos, "otros", "otrosContador");
+
+            document.getElementById(
+                "ultimaActualizacion"
+            ).textContent = "Última actualización: "
+                + new Date().toLocaleTimeString("es-CR");
+
+        } catch (error) {
+            if (numeroConsulta === consultaActual)
+                mostrarError(error.message);
+        }
+    }
+
+    provincia.addEventListener("change", () => {
+        filtrarParqueos();
+        consultarEstadisticas();
+    });
+
+    parqueo.addEventListener("change", consultarEstadisticas);
+    fecha.addEventListener("change", consultarEstadisticas);
+
+    document.querySelectorAll('input[name="movimiento"]')
+        .forEach(radio => {
+            radio.addEventListener(
+                "change", consultarEstadisticas);
+        });
+
+    document.getElementById("btnConsultar")
+        .addEventListener("click", consultarEstadisticas);
+
+    const conexion = new signalR.HubConnectionBuilder()
+        .withUrl(apiUrl + "/hubs/estadisticas")
+        .withAutomaticReconnect()
+        .build();
+
+    conexion.on("EstadisticasActualizadas", () => {
+        if (fecha.value === fechaActual()) {
+            consultarEstadisticas();
+        }
+    });
+
+    conexion.onreconnecting(() => {
+        estado.textContent = "Reconectando...";
+        estado.style.color = "#fbbf24";
+    });
+
+    conexion.onreconnected(() => {
+        estado.textContent = "● Conectado en tiempo real";
+        estado.style.color = "#34d399";
+
+        if (fecha.value === fechaActual())
+            consultarEstadisticas();
+    });
+
+    conexion.onclose(() => {
+        estado.textContent = "● SignalR desconectado";
+        estado.style.color = "#f87171";
+    });
+
+    async function iniciarSignalR() {
+        try {
+            await conexion.start();
+
+            estado.textContent = "● Conectado en tiempo real";
+            estado.style.color = "#34d399";
+
+            if (fecha.value === fechaActual())
+                consultarEstadisticas();
+
+        } catch (error) {
+            estado.textContent = "● SignalR desconectado";
+            estado.style.color = "#f87171";
+            console.error(error);
+        }
+    }
+
+    async function iniciar() {
+        try {
+            await cargarParqueos();
+            await consultarEstadisticas();
+        } catch (error) {
+            mostrarError(error.message);
+        }
+
+        await iniciarSignalR();
+    }
+
+    iniciar();
+</script>
