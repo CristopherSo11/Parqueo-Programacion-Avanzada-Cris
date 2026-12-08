@@ -48,6 +48,38 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
+                    <div class="d-flex align-items-center gap-2 ms-auto">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <span class="text-dark">
+                                @User.Identity.Name
+                            </span>
+
+                            <span class="badge bg-primary">
+                                @(User.IsInRole("Administrador") ? "Administrador" :
+                                User.IsInRole("Cajero") ? "Cajero" : "ReadOnly")
+                            </span>
+
+                            <form asp-controller="Cuenta"
+                                asp-action="Logout"
+                                method="post">
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger btn-sm">
+                                    Cerrar sesión
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-controller="Cuenta"
+                            asp-action="Login"
+                            class="btn btn-outline-primary btn-sm">
+                                Iniciar sesión con Google
+                            </a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>

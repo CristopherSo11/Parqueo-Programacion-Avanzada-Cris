@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Acceso denegado";
+}
+
+<div class="container mt-5">
+    <div class="alert alert-danger">
+        <h3>Acceso denegado</h3>
+        <p>No tienes los permisos necesarios para realizar esta operación.</p>
+    </div>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-primary">
+        Volver al inicio
+    </a>
+</div>
