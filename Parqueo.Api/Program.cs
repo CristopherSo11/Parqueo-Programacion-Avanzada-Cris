@@ -6,6 +6,10 @@ using Parqueo.BusinessLogic.Repositories.Json;
 using System.Text.Json.Serialization;
 using Parqueo.BusinessLogic.Repositories;
 using Parqueo.Api.Hubs;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -123,11 +127,56 @@ builder.Services.AddCors(options =>
 builder.Services.AddScoped<IEstadisticaRepository,
     EstadisticaRepository>();
 
+
+// Configurar autenticacion JWT.
+var claveJwt = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException(
+        "No se configuro la clave JWT.");
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+
+                ValidIssuer = "Parqueo.Mvc",
+                ValidAudience = "Parqueo.Api",
+
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(claveJwt)),
+
+                RoleClaimType = ClaimTypes.Role,
+                NameClaimType = ClaimTypes.Name,
+
+                ClockSkew = TimeSpan.FromSeconds(30)
+            };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("GestionIngresos", policy =>
+        policy.RequireRole("Cajero", "Administrador"));
+
+    options.AddPolicy("SoloAdministrador", policy =>
+        policy.RequireRole("Administrador"));
+});
 builder.Services.AddSignalR();
 var app = builder.Build();
 
 app.UseHttpsRedirection();
 app.UseCors("MvcSignalR");
+
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapControllers();
 app.MapHub<EstadisticasHub>("/hubs/estadisticas");
 

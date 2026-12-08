@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Parqueo.Api.Hubs;
 using Parqueo.BusinessLogic.Interfaces;
@@ -64,6 +65,7 @@ public class IngresosAutomovilesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "GestionIngresos")]
     public async Task<IActionResult> Crear(
         [FromBody] PrqIngresoAutomovil ingreso)
     {
@@ -88,6 +90,7 @@ public class IngresosAutomovilesController : ControllerBase
     }
 
     [HttpPut("{consecutivo:int}")]
+    [Authorize(Policy = "GestionIngresos")]
     public async Task<IActionResult> Actualizar(
         int consecutivo,
         [FromBody] PrqIngresoAutomovil ingreso)
@@ -116,6 +119,7 @@ public class IngresosAutomovilesController : ControllerBase
     }
 
     [HttpDelete("{consecutivo:int}")]
+    [Authorize(Policy = "GestionIngresos")]
     public async Task<IActionResult> Eliminar(int consecutivo)
     {
         var eliminado = await _repositorio.EliminarAsync(consecutivo);

@@ -6,6 +6,9 @@ using Parqueo.BusinessLogic.Interfaces;
 using Parqueo.BusinessLogic.Repositories.PostgreSQL;
 using Microsoft.EntityFrameworkCore;
 using Parqueo.Model.Context;
+using Parqueo.Mvc.Seguridad;
+using Microsoft.AspNetCore.Authorization;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Registrar los servicios MVC.
@@ -16,12 +19,15 @@ var apiBaseUrl = builder.Configuration["ParqueoApi:BaseUrl"]
     ?? throw new InvalidOperationException(
         "No se configuró ParqueoApi:BaseUrl en appsettings.json.");
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddTransient<JwtApiHandler>();
+
 builder.Services.AddHttpClient("ParqueoApi", client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
     client.Timeout = TimeSpan.FromSeconds(30);
-});
-
+})
+.AddHttpMessageHandler<JwtApiHandler>();
 
 var conexion = builder.Configuration
     .GetConnectionString("ParqueoDB");

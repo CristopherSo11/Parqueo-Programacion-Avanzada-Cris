@@ -167,7 +167,14 @@ public async Task<PrqIngresoAutomovil> InsertarAsync(
         throw new ArgumentException(
             "La fecha de salida no puede ser anterior a la entrada.");
     }
-
+if (ingreso.FechaHoraSalida == null &&
+    ingresos.Any(i =>
+        i.IdAutomovil == ingreso.IdAutomovil &&
+        i.FechaHoraSalida == null))
+{
+    throw new ArgumentException(
+        "El automóvil ya tiene una entrada activa.");
+}
     ingreso.Consecutivo = ingresos.Count == 0
         ? 1
         : ingresos.Max(i => i.Consecutivo) + 1;
@@ -213,7 +220,15 @@ public async Task<bool> ActualizarAsync(
         throw new ArgumentException(
             "La fecha de salida no puede ser anterior a la entrada.");
     }
-
+if (ingreso.FechaHoraSalida == null &&
+    ingresos.Any(i =>
+        i.Consecutivo != ingreso.Consecutivo &&
+        i.IdAutomovil == ingreso.IdAutomovil &&
+        i.FechaHoraSalida == null))
+{
+    throw new ArgumentException(
+        "El automóvil ya tiene otra entrada activa.");
+}
     existente.IdAutomovil = ingreso.IdAutomovil;
     existente.IdParqueo = ingreso.IdParqueo;
     existente.FechaHoraEntrada = ingreso.FechaHoraEntrada;

@@ -1,5 +1,5 @@
-
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Parqueo.BusinessLogic.Interfaces;
 using Parqueo.Model.Entities;
 
@@ -59,6 +59,7 @@ public class ParqueosController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "SoloAdministrador")]
     public async Task<ActionResult<PrqParqueo>> Crear(
         [FromBody] PrqParqueo parqueo)
     {
@@ -71,6 +72,7 @@ public class ParqueosController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Policy = "SoloAdministrador")]
     public async Task<IActionResult> Actualizar(
         int id,
         [FromBody] PrqParqueo parqueo)
@@ -90,6 +92,7 @@ public class ParqueosController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = "SoloAdministrador")]
     public async Task<IActionResult> Eliminar(int id)
     {
         var eliminado = await _repositorio.EliminarAsync(id);

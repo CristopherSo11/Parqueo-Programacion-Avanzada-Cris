@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
 using Parqueo.Mvc.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Parqueo.Mvc.Controllers;
 
@@ -61,9 +62,11 @@ public class AutomovilesController : Controller
             return View(new List<AutomovilViewModel>());
         }
     }
-    
+
+
     // GET: /Automoviles/Crear
     [HttpGet]
+    [Authorize(Policy = "SoloAdministrador")]
     public IActionResult Crear()
     {
         return View(new AutomovilViewModel());
@@ -72,6 +75,7 @@ public class AutomovilesController : Controller
     // POST: /Automoviles/Crear
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = "SoloAdministrador")]
     public async Task<IActionResult> Crear(AutomovilViewModel modelo)
     {
         if (!ModelState.IsValid)
@@ -109,9 +113,10 @@ public class AutomovilesController : Controller
 
         return View(modelo);
     }
-    
+
     // GET: /Automoviles/Editar/16
     [HttpGet]
+    [Authorize(Policy = "SoloAdministrador")]
     public async Task<IActionResult> Editar(int id)
     {
         try
@@ -139,6 +144,7 @@ public class AutomovilesController : Controller
     // POST: /Automoviles/Editar/16
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = "SoloAdministrador")]
     public async Task<IActionResult> Editar(int id, AutomovilViewModel modelo)
     {
         if (id != modelo.Id)
@@ -177,7 +183,7 @@ public class AutomovilesController : Controller
 
         return View(modelo);
     }
-    
+
     // GET: /Automoviles/Detalles/16
     [HttpGet]
     public async Task<IActionResult> Detalles(int id)
@@ -208,9 +214,10 @@ public class AutomovilesController : Controller
             return RedirectToAction(nameof(Index));
         }
     }
-    
+
     // GET: /Automoviles/Eliminar/16
     [HttpGet]
+    [Authorize(Policy = "SoloAdministrador")]
     public async Task<IActionResult> Eliminar(int id)
     {
         try
@@ -251,6 +258,7 @@ public class AutomovilesController : Controller
     [HttpPost]
     [ActionName("Eliminar")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = "SoloAdministrador")]
     public async Task<IActionResult> ConfirmarEliminar(int id)
     {
         try
@@ -283,3 +291,4 @@ public class AutomovilesController : Controller
         return RedirectToAction(nameof(Index));
     }
 }
+

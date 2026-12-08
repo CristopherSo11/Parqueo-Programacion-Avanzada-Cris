@@ -51,3 +51,74 @@ VALUES
 ON CONFLICT (nombre) DO NOTHING;
 
 COMMIT;
+
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'user_12'
+AND table_name IN (
+    'prq_usuario',
+    'prq_rol',
+    'prq_usuario_rol'
+)
+ORDER BY table_name;
+
+/*BEGIN;
+
+DELETE FROM user_12.prq_usuario_rol
+WHERE id_usuario = 1;
+
+INSERT INTO user_12.prq_usuario_rol
+    (id_usuario, id_rol)
+SELECT 1, id
+FROM user_12.prq_rol
+WHERE nombre = 'Cajero';
+
+COMMIT;*/
+
+/*Rol Cajero*/
+
+
+/*BEGIN; Rol ReadOnly
+
+UPDATE user_12.prq_usuario_rol
+SET id_rol = (
+    SELECT id
+    FROM user_12.prq_rol
+    WHERE nombre = 'ReadOnly'
+)
+WHERE id_usuario = 1;
+
+COMMIT;
+
+SELECT u.id, u.nombre, r.nombre AS rol
+FROM user_12.prq_usuario u
+JOIN user_12.prq_usuario_rol ur
+    ON u.id = ur.id_usuario
+JOIN user_12.prq_rol r
+    ON ur.id_rol = r.id
+WHERE u.id = 1;*/
+
+/*Rol Readonly*/
+
+
+/*BEGIN;
+
+UPDATE user_12.prq_usuario_rol
+SET id_rol = (
+    SELECT id
+    FROM user_12.prq_rol
+    WHERE nombre = 'Administrador'
+)
+WHERE id_usuario = 1;
+
+COMMIT;
+
+SELECT u.id, u.nombre, r.nombre AS rol
+FROM user_12.prq_usuario u
+JOIN user_12.prq_usuario_rol ur
+    ON u.id = ur.id_usuario
+JOIN user_12.prq_rol r
+    ON ur.id_rol = r.id
+WHERE u.id = 1;*/
+
+/*Rol Admin*/

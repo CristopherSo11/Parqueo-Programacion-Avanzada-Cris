@@ -1,0 +1,285 @@
+@model List<Parqueo.Mvc.Models.IngresoGestionViewModel>
+@using Parqueo.Model.Entities
+
+@{
+    ViewData["Title"] = "Gestión de ingresos";
+
+    bool puedeGestionar =
+        User.IsInRole("Cajero") ||
+        User.IsInRole("Administrador");
+
+    var parqueos = ViewBag.Parqueos as List<PrqParqueo>
+        ?? new List<PrqParqueo>();
+
+    var automoviles = ViewBag.Automoviles as List<PrqAutomovil>
+        ?? new List<PrqAutomovil>();
+}
+
+<h1 class="mb-2">Gestión de ingresos</h1>
+
+<p class="text-muted">
+    Sistema de parqueos - Entradas, salidas y cobros
+</p>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        <strong>¡Operación exitosa!</strong>
+        @TempData["Mensaje"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+
+<div class="row mb-4">
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Total de ingresos</h6>
+                <h2 class="text-primary">@Model.Count</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Vehículos activos</h6>
+                <h2 class="text-success">
+                    @Model.Count(i => !i.Finalizado)
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Salidas registradas</h6>
+                <h2 class="text-secondary">
+                    @Model.Count(i => i.Finalizado)
+                </h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@if (puedeGestionar)
+{
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-primary text-white">
+            <strong>Registrar entrada</strong>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="RegistrarEntrada" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="row align-items-end">
+
+                    <div class="col-md-5">
+                        <label class="form-label">Parqueo</label>
+
+                        <select name="idParqueo"
+                                class="form-select" required>
+
+                            <option value="">
+                                Seleccione un parqueo
+                            </option>
+
+                            @foreach (var p in parqueos)
+                            {
+                                <option value="@p.Id">
+                                    @p.Nombre - @p.NombreProvincia
+                                </option>
+                            }
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label class="form-label">Automóvil</label>
+
+                        <select name="idAutomovil"
+                                class="form-select" required>
+
+                            <option value="">
+                                Seleccione un automóvil
+                            </option>
+
+                            @foreach (var a in automoviles)
+                            {
+                                <option value="@a.Id">
+                                    ID @a.Id - @a.Fabricante
+                                </option>
+                            }
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            Registrar
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        Modo de solo lectura. Puede consultar los registros,
+        pero no realizar modificaciones.
+    </div>
+}
+
+<div class="card shadow-sm">
+
+    <div class="card-header bg-dark text-white">
+        <strong>Historial de ingresos</strong>
+    </div>
+
+    <div class="card-body table-responsive">
+
+        <table class="table table-striped align-middle">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Parqueo</th>
+                    <th>Automóvil</th>
+                    <th>Entrada</th>
+                    <th>Salida</th>
+                    <th>Estado</th>
+                    <th>Cobro</th>
+
+                    @if (puedeGestionar)
+                    {
+                        <th>Acciones</th>
+                    }
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var i in Model)
+                {
+                    <tr>
+
+                        <td>@i.Consecutivo</td>
+                        <td>@i.NombreParqueo</td>
+                        <td>@i.NombreAutomovil</td>
+
+                        <td>
+                            @i.FechaHoraEntrada.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td>
+                            @(i.FechaHoraSalida?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                                ?? "Pendiente")
+                        </td>
+
+                        <td>
+                            @if (i.Finalizado)
+                            {
+                                <span class="badge bg-secondary">
+                                    Finalizado
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">
+                                    Activo
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @(i.Finalizado
+                                ? $"₡{i.Cobro:N2}"
+                                : "Pendiente")
+                        </td>
+
+                        @if (puedeGestionar)
+                        {
+                            <td>
+                                <div class="d-flex gap-1">
+
+                                    @if (!i.Finalizado)
+                                    {
+                                        <form asp-action="RegistrarSalida"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="consecutivo"
+                                                   value="@i.Consecutivo" />
+
+                                            <button class="btn btn-warning btn-sm"
+                                                    type="submit">
+                                                Salida y cobro
+                                            </button>
+
+                                        </form>
+                                    }
+
+                                    <form asp-action="Eliminar"
+                                          method="post"
+                                          onsubmit="return confirm('¿Desea eliminar este ingreso?');">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="consecutivo"
+                                               value="@i.Consecutivo" />
+
+                                        <button class="btn btn-danger btn-sm"
+                                                type="submit">
+                                            Eliminar
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </td>
+                        }
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+        @if (Model.Count == 0)
+        {
+            <div class="alert alert-info">
+                No hay ingresos registrados.
+            </div>
+        }
+
+    </div>
+</div>

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Parqueo.BusinessLogic.Interfaces;
 using Parqueo.Model.Entities;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Parqueo.Api.Controllers;
 
@@ -49,9 +50,10 @@ public class AutomovilesController : ControllerBase
 
         return Ok(automoviles);
     }
-    
+
     // POST: api/automoviles
     [HttpPost]
+    [Authorize(Policy = "SoloAdministrador")]
     public async Task<ActionResult<PrqAutomovil>> Crear(
         [FromBody] PrqAutomovil automovil)
     {
@@ -65,6 +67,7 @@ public class AutomovilesController : ControllerBase
 
     // PUT: api/automoviles/100
     [HttpPut("{id:int}")]
+    [Authorize(Policy = "SoloAdministrador")]
     public async Task<IActionResult> Actualizar(
         int id,
         [FromBody] PrqAutomovil automovil)
@@ -92,6 +95,7 @@ public class AutomovilesController : ControllerBase
 
     // DELETE: api/automoviles/100
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = "SoloAdministrador")]
     public async Task<IActionResult> Eliminar(int id)
     {
         var eliminado = await _repositorio.EliminarAsync(id);
