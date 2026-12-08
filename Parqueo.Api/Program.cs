@@ -111,13 +111,21 @@ else
     builder.Services.AddScoped<IIngresoAutomovilRepository,
         IngresoPostgresRepository>();
 }
+// Configurar los origenes permitidos para SignalR.
+var origenesPermitidos = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>()
+    ?? new[]
+    {
+        "http://localhost:5168",
+        "https://localhost:7022"
+    };
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("MvcSignalR", policy =>
     {
-        policy.WithOrigins(
-            "http://localhost:5168",
-            "https://localhost:7022")
+        policy.WithOrigins(origenesPermitidos)
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
