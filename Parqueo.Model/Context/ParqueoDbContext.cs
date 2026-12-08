@@ -17,9 +17,104 @@ public partial class ParqueoDbContext : DbContext
     public virtual DbSet<PrqIngresoAutomovil> PrqIngresoAutomovils { get; set; }
 
     public virtual DbSet<PrqParqueo> PrqParqueos { get; set; }
+    public DbSet<PrqUsuario> PrqUsuarios { get; set; }
 
+    public DbSet<PrqRol> PrqRoles { get; set; }
+
+    public DbSet<PrqUsuarioRol> PrqUsuarioRoles { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+modelBuilder.Entity<PrqUsuario>(entity =>
+{
+    entity.ToTable("prq_usuario", "user_12");
+
+    entity.HasKey(e => e.Id);
+
+    entity.Property(e => e.Id)
+        .HasColumnName("id");
+
+    entity.Property(e => e.Nombre)
+        .HasColumnName("nombre")
+        .HasMaxLength(150);
+
+    entity.Property(e => e.Correo)
+        .HasColumnName("correo")
+        .HasMaxLength(254);
+
+    entity.Property(e => e.Proveedor)
+        .HasColumnName("proveedor")
+        .HasMaxLength(50);
+
+    entity.Property(e => e.IdentificadorExterno)
+        .HasColumnName("identificador_externo")
+        .HasMaxLength(255);
+
+    entity.Property(e => e.Activo)
+        .HasColumnName("activo")
+        .HasDefaultValue(true);
+
+    entity.Property(e => e.FechaRegistro)
+        .HasColumnName("fecha_registro")
+        .HasDefaultValueSql("NOW()");
+
+    entity.HasIndex(e => new
+    {
+        e.Proveedor,
+        e.IdentificadorExterno
+    }).IsUnique();
+});
+
+modelBuilder.Entity<PrqRol>(entity =>
+{
+    entity.ToTable("prq_rol", "user_12");
+
+    entity.HasKey(e => e.Id);
+
+    entity.Property(e => e.Id)
+        .HasColumnName("id");
+
+    entity.Property(e => e.Nombre)
+        .HasColumnName("nombre")
+        .HasMaxLength(50);
+
+    entity.Property(e => e.Descripcion)
+        .HasColumnName("descripcion")
+        .HasMaxLength(250);
+
+    entity.HasIndex(e => e.Nombre)
+        .IsUnique();
+});
+
+modelBuilder.Entity<PrqUsuarioRol>(entity =>
+{
+    entity.ToTable("prq_usuario_rol", "user_12");
+
+    entity.HasKey(e => new
+    {
+        e.IdUsuario,
+        e.IdRol
+    });
+
+    entity.Property(e => e.IdUsuario)
+        .HasColumnName("id_usuario");
+
+    entity.Property(e => e.IdRol)
+        .HasColumnName("id_rol");
+
+    entity.Property(e => e.FechaAsignacion)
+        .HasColumnName("fecha_asignacion")
+        .HasDefaultValueSql("NOW()");
+
+    entity.HasOne(e => e.Usuario)
+        .WithMany(e => e.UsuarioRoles)
+        .HasForeignKey(e => e.IdUsuario)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    entity.HasOne(e => e.Rol)
+        .WithMany(e => e.UsuarioRoles)
+        .HasForeignKey(e => e.IdRol)
+        .OnDelete(DeleteBehavior.NoAction);
+});
         modelBuilder
             .HasPostgresEnum("user_08", "match_kind", new[] { "competition", "friendly" })
             .HasPostgresEnum("user_08", "match_status", new[] { "scheduled", "live", "finished" })
