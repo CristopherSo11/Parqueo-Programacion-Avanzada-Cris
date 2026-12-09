@@ -3,8 +3,9 @@
 
 @{
     ViewData["Title"] = "Automóviles";
-}
 
+    bool puedeAdministrar = User.IsInRole("Administrador");
+}
 <div class="container mt-4">
     <h1 class="mb-3">Administración de Automóviles</h1>
 
@@ -118,11 +119,15 @@
 
         <h5 class="mb-0">Listado de Automóviles</h5>
 
-        <a asp-controller="Automoviles"
-           asp-action="Crear"
-           class="btn btn-success">
-            + Nuevo automóvil
-        </a>
+        @if (puedeAdministrar)
+        {
+            <a asp-controller="Automoviles"
+               asp-action="Crear"
+               class="btn btn-success">
+                + Nuevo automóvil
+            </a>
+        }
+
     </div>
 
 
@@ -159,25 +164,28 @@
                                     <td>@auto.Tipo</td>
                                     <td>
                                         <div class="d-flex gap-2 flex-wrap">
-                                            <a asp-controller="Automoviles"
-                                            asp-action="Detalles"
-                                            asp-route-id="@auto.Id"
-                                            class="btn btn-info btn-sm">
-                                                Detalles
-                                            </a>
-                                            <a asp-controller="Automoviles"
-                                            asp-action="Editar"
-                                            asp-route-id="@auto.Id"
-                                            class="btn btn-warning btn-sm">
-                                                Editar
-                                            </a>
-                                            <a asp-controller="Automoviles"
-                                            asp-action="Eliminar"
-                                            asp-route-id="@auto.Id"
-                                            class="btn btn-danger btn-sm">
-                                                Eliminar
-                                            </a>
-                                        </div>
+                                    <a asp-controller="Automoviles"
+                                    asp-action="Detalles"
+                                    asp-route-id="@auto.Id"
+                                    class="btn btn-info btn-sm">
+                                        Detalles
+                                    </a>
+                                    @if (puedeAdministrar)
+                                    {
+                                        <a asp-controller="Automoviles"
+                                        asp-action="Editar"
+                                        asp-route-id="@auto.Id"
+                                        class="btn btn-warning btn-sm">
+                                            Editar
+                                        </a>
+                                        <a asp-controller="Automoviles"
+                                        asp-action="Eliminar"
+                                        asp-route-id="@auto.Id"
+                                        class="btn btn-danger btn-sm">
+                                            Eliminar
+                                        </a>
+                                    }
+                                </div>
                                     </td>
                                 </tr>
                             }
