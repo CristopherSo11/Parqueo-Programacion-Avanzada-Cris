@@ -38,7 +38,7 @@ public class IngresoPostgresRepository : IIngresoAutomovilRepository
         {
             consulta = consulta.Where(i =>
                 EF.Functions.ILike(
-                    i.IdAutomovilNavigation.Tipo,
+                    i.IdAutomovilNavigation!.Tipo,
                     $"%{tipo}%"));
         }
 
@@ -69,7 +69,7 @@ public class IngresoPostgresRepository : IIngresoAutomovilRepository
         {
             consulta = consulta.Where(i =>
                 EF.Functions.ILike(
-                    i.IdParqueoNavigation.NombreProvincia,
+                    i.IdParqueoNavigation!.NombreProvincia,
                     $"%{provincia}%"));
         }
 
@@ -128,10 +128,21 @@ if (ingreso.FechaHoraSalida == null && tieneEntradaActiva)
     throw new ArgumentException(
         "El automóvil ya tiene una entrada activa.");
 }
-    await _context.PrqIngresoAutomovils.AddAsync(ingreso);
-    await _context.SaveChangesAsync();
+ingreso.FechaHoraEntrada = DateTime.SpecifyKind(
+    ingreso.FechaHoraEntrada,
+    DateTimeKind.Unspecified);
 
-    return ingreso;
+if (ingreso.FechaHoraSalida.HasValue)
+{
+    ingreso.FechaHoraSalida = DateTime.SpecifyKind(
+        ingreso.FechaHoraSalida.Value,
+        DateTimeKind.Unspecified);
+}
+
+await _context.PrqIngresoAutomovils.AddAsync(ingreso);
+await _context.SaveChangesAsync();
+
+return ingreso;
 }
 
 public async Task<bool> ActualizarAsync(
@@ -177,8 +188,16 @@ if (ingreso.FechaHoraSalida == null && tieneOtraEntradaActiva)
 }
     existente.IdAutomovil = ingreso.IdAutomovil;
     existente.IdParqueo = ingreso.IdParqueo;
-    existente.FechaHoraEntrada = ingreso.FechaHoraEntrada;
-    existente.FechaHoraSalida = ingreso.FechaHoraSalida;
+
+    existente.FechaHoraEntrada = DateTime.SpecifyKind(
+        ingreso.FechaHoraEntrada,
+        DateTimeKind.Unspecified);
+
+    existente.FechaHoraSalida = ingreso.FechaHoraSalida.HasValue
+        ? DateTime.SpecifyKind(
+            ingreso.FechaHoraSalida.Value,
+            DateTimeKind.Unspecified)
+    : null;
 
     await _context.SaveChangesAsync();
 
