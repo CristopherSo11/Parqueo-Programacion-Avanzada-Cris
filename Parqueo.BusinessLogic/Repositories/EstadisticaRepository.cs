@@ -7,10 +7,32 @@ public class EstadisticaRepository : IEstadisticaRepository
 {
     private readonly IIngresoAutomovilRepository _ingresos;
 
+    private static readonly TimeZoneInfo ZonaCostaRica =
+        TimeZoneInfo.FindSystemTimeZoneById(
+            "America/Costa_Rica");
+
     public EstadisticaRepository(
         IIngresoAutomovilRepository ingresos)
     {
         _ingresos = ingresos;
+    }
+
+    private static DateTime ConvertirHoraCostaRica(
+        DateTime momento)
+    {
+        var momentoUtc = momento.Kind switch
+        {
+            DateTimeKind.Utc => momento,
+
+            DateTimeKind.Local => momento.ToUniversalTime(),
+
+            _ => DateTime.SpecifyKind(
+                momento, DateTimeKind.Utc)
+        };
+
+        return TimeZoneInfo.ConvertTimeFromUtc(
+            momentoUtc,
+            ZonaCostaRica);
     }
 
     public async Task<List<EstadisticaHoraDto>> ObtenerPorHoraAsync(
@@ -39,10 +61,16 @@ public class EstadisticaRepository : IEstadisticaRepository
             if (!momento.HasValue)
                 continue;
 
-            if (DateOnly.FromDateTime(momento.Value) != fecha)
+            // Convertir UTC a la hora de Costa Rica.
+            var momentoLocal =
+                ConvertirHoraCostaRica(momento.Value);
+
+            // Filtrar utilizando la fecha local.
+            if (DateOnly.FromDateTime(momentoLocal) != fecha)
                 continue;
 
-            var estadistica = resultado[momento.Value.Hour];
+            // Agrupar utilizando la hora local.
+            var estadistica = resultado[momentoLocal.Hour];
 
             estadistica.Total++;
 
