@@ -1,5 +1,6 @@
 using Parqueo.BusinessLogic.Interfaces;
 using Parqueo.Model.DTOs;
+using Parqueo.BusinessLogic.Repositories.Json;
 
 namespace Parqueo.BusinessLogic.Repositories;
 
@@ -63,7 +64,10 @@ public class EstadisticaRepository : IEstadisticaRepository
 
             // Convertir UTC a la hora de Costa Rica.
             var momentoLocal =
-                ConvertirHoraCostaRica(momento.Value);
+            _ingresos is IngresoJsonRepository &&
+            momento.Value.Kind == DateTimeKind.Unspecified
+                ? momento.Value
+                : ConvertirHoraCostaRica(momento.Value);
 
             // Filtrar utilizando la fecha local.
             if (DateOnly.FromDateTime(momentoLocal) != fecha)
